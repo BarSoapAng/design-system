@@ -26,7 +26,53 @@ Read these paths relative to ../portfolio when implementing. Use the running cod
 | src/components/ui/ContentImage.tsx and ContentImage.styles.tsx | Paired component and styles files, transient styling props such as $variant |
 | src/lib/StyledComponentsRegistry.tsx and src/app/layout.tsx | Example Next.js integration for server rendering and font registration |
 
-## Visual foundations
+## Application themes
+
+Define a theme once at the application root. Every library component, including typography, form controls and dialogs, inherits it without extra props. Farmhouse Pink is the default when no provider is present.
+
+Export `ThemeProvider`, `createTheme`, `useTheme`, `defaultTheme` and their public TypeScript types. Keep theme creation and token exports server-safe. Expose the resolved theme, requested mode and resolved light or dark mode through `useTheme()`.
+
+```tsx
+const myTheme = createTheme({
+  colors: {
+    light: { primary: "#6d28d9", background: "#ffffff", text: "#18181b" },
+    dark: { primary: "#c4b5fd", background: "#18181b", text: "#fafafa" },
+  },
+  fonts: { heading: "Playfair Display, serif", body: "Inter, sans-serif" },
+  spacing: { 4: "20px" },
+  radius: { lg: "12px" },
+  components: {
+    Button: {
+      defaultProps: { size: "lg", variant: "outline", radius: "pill" },
+      styles: { root: { fontWeight: 700 } },
+    },
+    TextInput: { defaultProps: { size: "md", radius: "lg" } },
+  },
+});
+
+<ThemeProvider theme={myTheme} mode="system">
+  <App />
+</ThemeProvider>
+```
+
+Inside `App`, the same markup works with any theme. The host loads its chosen fonts.
+
+```tsx
+<form>
+  <Heading1>Welcome</Heading1>
+  <Body>Let's get started.</Body>
+  <TextInput aria-label="Your name" />
+  <Button type="submit">Continue</Button>
+</form>
+```
+
+- Accept deeply partial overrides. Preserve which keys were supplied so nested providers merge onto the parent without resetting omitted values. Resolve the root against `defaultTheme`. Keep sibling scopes isolated.
+- Treat theme identity and color mode independently. Support `light`, `dark` and `system`. Inherit omitted mode from the parent or host, defaulting to light. Follow system changes only in system mode. Let the host set the initial server appearance and persist preferences.
+- Resolve tokens into scoped CSS variables for both styling tools. Preserve the originating scope for portals, including dialogs. Update variables and component defaults in place when theme or mode changes.
+- Make colors, semantic status roles (success, warning, error, info), interaction states (hover, active, selected, disabled, focus), font families, sizes, weights, line heights, letter spacing, spacing, radii, shadows, border widths and styles, durations and easing configurable. Use tokens for these decisions throughout the library.
+- When a brand color changes, derive its dependent foreground and interaction colors for each mode unless explicitly overridden in that scope. Preserve the original palette for unchanged roles. Document state overrides and contrast checks for custom colors, especially CSS variables that resolve only in the browser.
+
+## Visual foundations for the default theme
 
 | Role | Light | Dark |
 | --- | --- | --- |
@@ -57,9 +103,41 @@ Read these paths relative to ../portfolio when implementing. Use the running cod
 | Layout between components | Tailwind in stories and consumer screens | grid, flex, items-center, gap-4 |
 | Page reset, font loading, theme persistence and SSR | Host app | Root layout and styled-components registry |
 
+### Component customization
+
+Use a consistent vocabulary with component-specific types. Export public prop and part types. Keep native attributes, events, accessible names and refs. Consume styling props before forwarding to the DOM. Where visual `size` conflicts with native input sizing, expose the numeric attribute as `htmlSize`.
+
+| Prop | Contract |
+| --- | --- |
+| `size` | `xs`, `sm`, `md`, `lg`, `xl` for scalable controls, default `md` |
+| `variant` | `solid`, `outline`, `soft`, `ghost`, `link` for buttons, default `solid`. Narrow or specialize for other components. |
+| `color` | Theme color keys with autocomplete or any CSS color, including `var(...)` |
+| `radius` | `none`, `sm`, `md`, `lg`, `pill`, `circle` or a CSS length or percentage. Map short keys to existing radius tokens. |
+| `fullWidth`, `loading`, `disabled` | Boolean flags where supported |
+| `className`, `style` | Root classes and inline CSS |
+| `classNames`, `styles` | Typed maps of classes and inline CSS by documented component part |
+
+- Give buttons optional leading and trailing icons. Support icon button shapes, tag sizes and variants, and typography size, weight, alignment and semantic element overrides independent of heading level.
+- Support input adornments, textarea resizing and autosizing, and standard or card choices with configurable orientation and gap. Expose slider track and thumb, progress track and fill, dialog overlay and content, and theme toggle icons. Allow dialog width overrides.
+- Resolve visual defaults from the built-in theme, then the application theme, then nested themes. Apply the resulting component defaults and part styles before explicit instance props. Implement theme styles as overridable CSS rules. Apply instance `styles` last, with `style` winning on the root. Classes and `styled(Component)` follow the CSS cascade.
+- Publish stable part names and applicable state attributes such as `data-selected` and `data-loading`. Keep native semantics and keyboard behavior intact.
+
+```tsx
+<Button size="sm" variant="soft" color="#6d28d9" radius="pill">Save</Button>
+<ChoiceGroup
+  label="Choose your priorities"
+  options={options}
+  value={answers}
+  onChange={setAnswers}
+  variant="card"
+  styles={{ option: { borderRadius: "20px" }, label: { fontWeight: 700 } }}
+  classNames={{ indicator: "custom-indicator" }}
+/>
+```
+
 ### Make both styling tools agree
 
-1. Generate the CSS variables for :root and html[data-theme="dark"] from the typed definitions. Keep tokens.css free of resets and page selectors beyond theme roots. Check generated output against the source in CI.
+1. Generate default variables for `:root`, `[data-theme="light"]` and `[data-theme="dark"]` from the typed definitions. Apply resolved provider values on the same scope with precedence over generated defaults. Keep tokens.css free of resets and unrelated selectors. Check generated output against the source in CI.
 2. Ship a separate Tailwind v4 theme adapter for consumers and Storybook. Map utilities to the same runtime variables. Use a short prefix for custom aliases to avoid collisions with the portfolio's existing variable names. For example, use --color-ui-surface for bg-ui-surface.
 3. Keep utility classes in consuming code. The library should render with tokens.css and styled-components even if the host has no Tailwind compiler. Demonstrate both integration paths.
 4. Use one reset per host. In the portfolio-style demo load Tailwind theme and utilities without Preflight and keep document defaults in the host GlobalStyle. Test a second example with Preflight enabled to catch implicit browser defaults.
@@ -137,12 +215,15 @@ scripts/
 ### 2. Build the foundations
 
 - [ ] Extract typed token definitions, font roles and media helpers. Generate shared CSS variables and the Tailwind adapter from them.
+- [ ] Implement theme creation, merging, scoped providers, mode resolution and hooks before building components. Define shared prop conventions and typed component defaults.
+- [ ] Document custom theme creation with a complete second theme using different fonts, colors, spacing and radii. Add independent Storybook theme and mode selectors.
 - [ ] Configure Storybook with the same fonts, global defaults and theme attribute as the portfolio. Include foundation pages for swatches, type, spacing and corners.
 - [ ] Verify both styling tools respond to the same theme switch. Check token parity and CSS alias resolution.
 
 ### 3. Prove the first screen
 
 - [ ] Port Heading1–3, Body, SmallText, Caption and TagLabel. Add Button and ChoiceGroup. Compose the first milestone with Tailwind wrappers.
+- [ ] Render identical example markup under both themes in both modes. Show nested scopes, global component defaults and instance overrides. Add Storybook controls, part documentation and size-by-variant grids for each applicable component as it ships.
 - [ ] Use a fieldset, legend and native checkboxes for multi-select. Show selected count and explain limits. Allow deselection at the limit. Keep keyboard focus visible and communicate state beyond color.
 - [ ] Compare with the portfolio, review long labels and check theme changes while answers are selected. Resolve visual drift before adding more components.
 
@@ -155,6 +236,8 @@ scripts/
 ### 5. Validate the package locally
 
 - [ ] Run lint, type checking, unit tests and token consistency checks. With permission for builds and app previews, verify Storybook, SSR, hydration, theme flash and visual regressions.
+- [ ] Test partial theme inheritance, sibling isolation, portal styling, state color derivation, override precedence and native prop forwarding. Type-check valid custom colors and reject unsupported variants and part names.
+- [ ] Switch themes and modes independently, including simulated system changes. Verify focus, input values and selections survive. Check contrast, keyboard states and reduced motion in both themes with and without Tailwind.
 - [ ] Inspect a packed tarball for export paths, declarations, CSS, assets, licenses, client directives and accidental local paths. Test the tarball in an isolated consumer before publishing.
 - [ ] Verify the Tailwind quiz page and a styled-components-only portfolio example. Confirm one runtime instance, working font URLs and no styling changes to unrelated host content.
 - [ ] Document installation, theme initialization, SSR registry setup, optional Tailwind setup, imports, accessibility and troubleshooting. Record all unverified checks.
@@ -166,5 +249,7 @@ scripts/
 - [ ] Migrate the portfolio incrementally in separate changes, beginning with tokens and typography. Compare each change to the original reference before removing duplicated styles. Keep rollback possible by pinning the last working version.
 
 ## Definition of done
+
+Changing the root theme updates every library component without changing its usage. Verify both example screens with Farmhouse Pink and the custom theme in light and dark modes. Local overrides stay scoped and untouched defaults preserve the portfolio appearance.
 
 A developer can install the packed package outside this checkout, reproduce both reference screens, switch themes and complete the quiz example by keyboard. Tokens have one source, both styling approaches agree visually and no code depends on a sibling repository. The portfolio remains unchanged until its own migration.
