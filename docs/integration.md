@@ -5,7 +5,7 @@
 Create themes in server or client code. The complete alternative brand used by Storybook is in `src/examples/themes.ts`: Georgia and Arial, purple and teal roles in both modes, different spacing and radii, and application component defaults. It uses host system fonts and needs no additional downloads.
 
 ```tsx
-import { createTheme } from "farmhouse-ui-local/tokens";
+import { createTheme } from "@barsoapang/design-system/tokens";
 
 const theme = createTheme({
   colors: {
@@ -40,7 +40,7 @@ For Tailwind v4, import its theme and utilities and then the adapter in your hos
 ```css
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
-@import "farmhouse-ui-local/tailwind.css";
+@import "@barsoapang/design-system/tailwind.css";
 ```
 
 Use `@import "tailwindcss"` instead of the first two imports when the host chooses Preflight. Import `tokens.css` separately in either case. Ensure Tailwind scans the host’s JSX. The adapter supplies `bg-ui-surface`, `text-ui-primary`, `gap-ui-md`, `p-ui-4`, `rounded-ui-panel` and the rest of the generated color/space/radius/type aliases. Both tools read the same provider variables. Put utilities on layout wrappers; use component props for internal appearance to avoid competing declarations.

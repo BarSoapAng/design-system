@@ -2,9 +2,9 @@
 
 Build a single React package from Angela's portfolio. Preserve its Farmhouse Pink appearance and component conventions. Use styled-components for component design and Tailwind for composing screens. Prove the package in For the Plot before migrating the portfolio.
 
-The package name and npm scope are undecided. This plan uses a local package until the first public release is approved.
+The package name is `@barsoapang/design-system`. The user authorized the first public release, version 0.1.0, under npm account `barsoapang` with the repository's Apache 2.0 license.
 
-Implementation status and verification limits are tracked in [docs/status.md](docs/status.md). Package code and examples are implemented locally; builds, browser previews, packed-consumer verification, release and app adoption remain pending.
+Implementation status and verification limits are tracked in [docs/status.md](docs/status.md). Package code and examples, production build, initial Storybook preview and packed-consumer verification are complete. Full browser/application validation and app adoption remain pending.
 
 ## First milestone
 

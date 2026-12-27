@@ -1,8 +1,15 @@
 {
-  "name": "farmhouse-ui-local",
+  "name": "@barsoapang/design-system",
   "version": "0.1.0",
   "license": "Apache-2.0",
-  "private": true,
+  "description": "Farmhouse Pink React components, scoped themes, and shared design tokens.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BarSoapAng/design-system.git"
+  },
+  "homepage": "https://github.com/BarSoapAng/design-system#readme",
+  "bugs": { "url": "https://github.com/BarSoapAng/design-system/issues" },
+  "publishConfig": { "access": "public" },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -13,6 +20,7 @@
     "src/styles",
     "src/assets/fonts",
     "README.md",
+    "CHANGELOG.md",
     "docs"
   ],
   "exports": {
@@ -38,7 +46,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "prepare": "husky",
-    "prepublishOnly": "node -e \"throw new Error('Public release requires explicit approval and package ownership decisions')\""
+    "prepack": "pnpm tokens:check && pnpm build"
   },
   "peerDependencies": {
     "react": "^19.0.0",
