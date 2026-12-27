@@ -1,0 +1,22 @@
+/* Opt in once per host. These assets are covered by the adjacent SIL OFL notices. */
+@font-face {
+  font-family: "Amatic SC";
+  src: url("../assets/fonts/amatic-sc-regular-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Amatic SC";
+  src: url("../assets/fonts/amatic-sc-bold-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("../assets/fonts/nunito-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 700;
+  font-display: swap;
+}

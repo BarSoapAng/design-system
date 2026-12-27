@@ -1,0 +1,9 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../src/styles/tailwind.css";
+@source "../src";
+
+/* This host deliberately omits Preflight. The package has no page reset. */
+body { margin: 0; }
+.story-host { padding: var(--space-4); min-height: 100vh; background: var(--color-background); color: var(--color-text); font-family: var(--font-body); }
+.story-host ::selection { background: var(--color-primary-soft); color: var(--color-primary-hover); }

@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "NodeNext", "moduleResolution": "NodeNext", "jsx": "react-jsx",
+    "strict": true, "esModuleInterop": true, "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "paths": { "@components/*": ["./src/components/*"], "@lib/*": ["./src/lib/*"], "@assets/*": ["./src/assets/*"] }
+  },
+  "include": ["src", "scripts", ".storybook", "vitest.config.ts"]
+}
