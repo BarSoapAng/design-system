@@ -6,13 +6,15 @@ Lint, typecheck, token consistency and all 21 unit tests pass after review fixes
 
 Reviewer findings addressed: field color/size props, button foreground and state colors, explicit typography sizes on mobile, semantic/visual heading independence, inherited server mode, delayed dialog portal hydration, icon size/theme part hooks, slider part class hooks and exclusion of test setup from package compilation.
 
-Still unverified because builds/previews were not authorized:
+After preview authorization, Storybook's development server started successfully and the first milestone rendered in headless Chrome at 1440×1000 with local fonts and Tailwind layout. The GitHub repository's existing Apache 2.0 license was preserved when connecting the remote.
 
-- Storybook compilation/rendering and its controls; actual font URLs, visual reference comparison at desktop/mobile and 320px.
+Remaining verification:
+
+- Other Storybook stories and controls; comparison against the portfolio reference at desktop/mobile and 320px.
 - Browser contrast in all interactive states, native slider keyboard behavior, dialog focus containment/inertness/Escape, browser reduced motion and forced colors.
 - Next.js SSR/hydration, initial theme flash, runtime deduplication and style isolation in real consumers.
 - Emitted ESM/declarations/client directives and packed tarball contents; isolated installed consumer; both integration paths outside this checkout.
 
-These are release gates, not claimed test passes. Build scripts exist for a separately authorized verification session. Build the package before packing: exports refer to dist. Package source imports use relative .js extensions, so emission does not require alias rewriting. Fonts/CSS/notices are included by the package files allowlist. Publishing remains disabled by private=true and prepublishOnly.
+These are release gates, not claimed test passes. No production package build has run. Build the package before packing: exports refer to dist. Package source imports use relative .js extensions, so emission does not require alias rewriting. Fonts/CSS/notices are included by the package files allowlist. Publishing remains disabled by private=true and prepublishOnly.
 
-Release/adoption decisions still pending: available npm name/scope, ownership, code license and visibility; approved 0.1.0 changelog and package contents; explicit publication approval; adoption in For the Plot, then a separate incremental portfolio migration. The plan’s definition of done includes these external validation/adoption gates and has not yet been met.
+Release/adoption decisions still pending: available npm name/scope, package ownership and visibility; approved 0.1.0 changelog and package contents; explicit publication approval; adoption in For the Plot, then a separate incremental portfolio migration. The plan’s definition of done includes these external validation/adoption gates and has not yet been met.

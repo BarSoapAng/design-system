@@ -1,6 +1,6 @@
 # Farmhouse UI (local)
 
-A private React package extracted from Angela’s portfolio: Farmhouse Pink tokens, styled-components controls, and an optional Tailwind v4 adapter. The npm name, ownership and code license remain undecided. Publishing is disabled.
+A private React package extracted from Angela’s portfolio: Farmhouse Pink tokens, styled-components controls, and an optional Tailwind v4 adapter. The repository uses the Apache 2.0 license; bundled fonts retain their SIL OFL notices. The npm name and package ownership remain undecided. Publishing is disabled.
 
 The package includes typography, TagLabel, Button, IconButton, ChoiceGroup, TextInput, TextArea, Field, Slider, ProgressBar, ThemeToggle and Dialog. Product content, illustrations, navigation and selection policies belong to the host.
 
