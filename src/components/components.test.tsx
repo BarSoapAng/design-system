@@ -2,7 +2,9 @@ import { useState, createRef } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Button, ChoiceGroup, Dialog, Field, TextInput, TextArea, ProgressBar, ThemeProvider, ThemeToggle, createTheme, useTheme } from "../index.js";
+import { Button, ChoiceGroup, Dialog, Field, TextInput, TextArea, ProgressBar, Slider, IconButton, Heading1, ThemeProvider, ThemeToggle, createTheme, useTheme } from "../index.js";
+import { renderToString } from "react-dom/server";
+import { styled } from "styled-components";
 
 describe("interactive controls", () => {
   it("supports checkbox keyboard selection, limits and deselection", async () => {
@@ -71,6 +73,34 @@ describe("interactive controls", () => {
     expect(area.style.height).toBe("80px");
     expect(input).toHaveBeenCalledOnce();
   });
+  it("applies icon-specific themed parts as CSS and allows styled extensions", () => {
+    const Extended = styled(IconButton)`font-weight: 900;`;
+    render(<ThemeProvider theme={{ components: { IconButton: { defaultProps: { size: "xl" }, styles: { root: { fontWeight: 800 }, leadingIcon: { fontWeight: 600 } } } } }}>
+      <Extended aria-label="Add" leadingIcon="+" />
+    </ThemeProvider>);
+    const button = screen.getByRole("button");
+    expect(button.style.fontWeight).toBe("");
+    expect(getComputedStyle(button).fontWeight).toBe("900");
+    expect(getComputedStyle(button.querySelector("span")!).fontWeight).toBe("600");
+    expect(button.hasAttribute("size")).toBe(false);
+  });
+  it("exposes real slider part classes and forwards native refs and change events", () => {
+    const ref = createRef<HTMLInputElement>();
+    const onChange = vi.fn();
+    render(<Slider aria-label="Volume" ref={ref} defaultValue={35} onChange={onChange} classNames={{ track: "test-track", thumb: "test-thumb" }} styles={{ thumb: { width: "30px" } }} />);
+    expect(screen.getByRole("slider")).toBe(ref.current);
+    expect(document.querySelector(".test-track .test-thumb")).not.toBeNull();
+    expect((document.querySelector(".test-thumb") as HTMLElement).style.width).toBe("30px");
+    fireEvent.change(ref.current!, { target: { value: "60" } });
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(ref.current?.value).toBe("60");
+  });
+  it("keeps a heading's visual scale independent of its semantic element", () => {
+    const { rerender } = render(<Heading1 as="h2">Title</Heading1>);
+    const before = screen.getByRole("heading", { level: 2 }).className;
+    rerender(<Heading1 as="h3">Title</Heading1>);
+    expect(screen.getByRole("heading", { level: 3 }).className).toBe(before);
+  });
 });
 
 describe("theme scopes", () => {
@@ -121,5 +151,24 @@ describe("theme scopes", () => {
     await user.click(screen.getByRole("button", { name: "Close" }));
     expect(document.activeElement).toBe(trigger);
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+  it("inherits the server's initial system appearance in nested scopes", () => {
+    const html = renderToString(<ThemeProvider mode="system" initialMode="dark"><ThemeProvider><Probe name="server" /></ThemeProvider></ThemeProvider>);
+    expect(html.match(/data-theme="dark"/g)).toHaveLength(2);
+    expect(html).not.toContain('data-theme="light"');
+  });
+  it("keeps dialogs out of server output and opens initially open portals after mount", () => {
+    expect(renderToString(<Dialog open onClose={() => {}} aria-label="Server dialog" />)).toBe("");
+    render(<Dialog open onClose={() => {}} aria-label="Mounted dialog"><Button>Close</Button></Dialog>);
+    expect(screen.getByRole("dialog", { name: "Mounted dialog" })).toBeTruthy();
+  });
+  it("resolves browser color foregrounds and preserves explicit overrides", () => {
+    render(<ThemeProvider theme={{ colors: { light: { primary: "white" } } }}><Button>Automatic</Button>
+      <ThemeProvider theme={{ colors: { light: { onPrimary: "#123456" } } }}><Button>Explicit</Button></ThemeProvider>
+    </ThemeProvider>);
+    const automatic = screen.getByRole("button", { name: "Automatic" }).closest<HTMLElement>("[data-theme]");
+    const explicit = screen.getByRole("button", { name: "Explicit" }).closest<HTMLElement>("[data-theme]");
+    expect(automatic?.style.getPropertyValue("--color-on-primary")).toBe("#000000");
+    expect(explicit?.style.getPropertyValue("--color-on-primary")).toBe("#123456");
   });
 });

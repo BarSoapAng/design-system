@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createTheme, defaultTheme, resolveTheme, themeVariables } from "./tokens.js";
+import { createTheme, defaultTheme, getAutomaticForegrounds, resolveTheme, themeVariables, withResolvedForegrounds } from "./tokens.js";
 
 describe("theme patches", () => {
   it("retains omitted parent values when nesting created themes", () => {
@@ -32,5 +32,12 @@ describe("theme patches", () => {
     expect(vars["--radius-lg"]).toBe("12px");
     expect(vars["--font-display"]).toContain("Amatic");
     expect(vars["--color-surface-muted"]).toBe(defaultTheme.colors.dark.surfaceMuted);
+  });
+  it("preserves automatic foreground metadata when passing browser-resolved themes to children", () => {
+    const parent = withResolvedForegrounds(createTheme({ colors: { light: { primary: "var(--brand)" } } }), "light", { onPrimary: "#ffffff" });
+    const child = resolveTheme(parent, {});
+    expect([...getAutomaticForegrounds(child, "light")]).toEqual(["onPrimary"]);
+    const explicit = resolveTheme(parent, { colors: { light: { onPrimary: "#123456" } } });
+    expect([...getAutomaticForegrounds(explicit, "light")]).toEqual([]);
   });
 });

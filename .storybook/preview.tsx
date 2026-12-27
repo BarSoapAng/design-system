@@ -6,6 +6,7 @@ import "../src/styles/fonts.css";
 import "./preview.css";
 
 const preview: Preview = {
+  tags: ["autodocs"],
   globalTypes: {
     theme: { toolbar: { title: "Theme", items: ["farmhouse", "editorial"] } },
     mode: { toolbar: { title: "Mode", items: ["light", "dark", "system"] } },

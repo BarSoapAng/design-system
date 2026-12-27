@@ -2,5 +2,5 @@
   "extends": "./tsconfig.json",
   "compilerOptions": { "outDir": "dist", "rootDir": "src", "declaration": true, "sourceMap": true },
   "include": ["src"],
-  "exclude": ["src/**/*.test.*", "src/**/*.stories.*", "src/examples"]
+  "exclude": ["src/**/*.test.*", "src/**/*.stories.*", "src/examples", "src/test-setup.ts"]
 }

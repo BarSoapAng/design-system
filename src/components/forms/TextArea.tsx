@@ -2,15 +2,16 @@
 
 import { forwardRef, useLayoutEffect, useRef, type TextareaHTMLAttributes, type CSSProperties } from "react";
 import { styled } from "styled-components";
-import { controlRules, radiusValue, rootPart, themeRules, useDefaults, useParts, type RuleProps } from "../../lib/customization.js";
+import { colorValue, controlRules, radiusValue, rootPart, themeRules, useDefaults, useParts, type RuleProps } from "../../lib/customization.js";
 import type { Parts, VisualProps } from "../../lib/tokens.js";
 
 export type TextAreaPart = "root";
 export type TextAreaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "color"> & Omit<VisualProps, "variant"> & Parts<TextAreaPart> & { autosize?: boolean; resize?: CSSProperties["resize"] };
 const Root = styled.textarea<RuleProps & { $visual: VisualProps; $resize?: CSSProperties["resize"] }>`
-  ${controlRules} padding: var(--space-3);
+  ${controlRules} padding: ${({ $visual }) => `var(--space-${({ xs: 1, sm: 2, md: 3, lg: 4, xl: 6 })[$visual.size ?? "md"]})`};
   width: ${({ $visual }) => $visual.fullWidth ? "100%" : undefined};
   border-radius: ${({ $visual }) => radiusValue($visual.radius)};
+  border-color: ${({ $visual }) => $visual.color ? colorValue($visual.color) : "var(--color-border)"};
   resize: ${({ $resize }) => $resize ?? "vertical"};
   &[aria-invalid="true"] { border-color: var(--color-error); }
   ${themeRules}

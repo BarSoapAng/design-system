@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { colors, colorsDark } from "./colors.js";
 import { font } from "./font.js";
+import { spacing } from "./spacing.js";
+import { radius } from "./radius.js";
 
 export { colors, colorsDark } from "./colors.js";
 export { font } from "./font.js";
@@ -66,8 +68,8 @@ export const defaultTheme: Theme = {
   fonts: { heading: font.family.display, body: font.family.body, mono: font.family.mono },
   fontSizes: { ...font.size }, fontWeights: { ...font.weight }, lineHeights: { ...font.lineHeight },
   letterSpacing: { normal: "normal", wide: "0.1em" },
-  spacing: { 0: "0", 1: "0.25rem", 2: "0.5rem", 3: "0.75rem", 4: "1rem", 6: "1.5rem", 8: "2rem", 12: "3rem", 16: "4rem", 24: "6rem" },
-  radius: { none: "0", sm: "0.25rem", md: "0.5rem", lg: "1rem", pill: "999px", circle: "50%" },
+  spacing: { 0: spacing.none, 1: spacing.xxs, 2: spacing.xs, 3: spacing.sm, 4: spacing.md, 6: spacing.lg, 8: spacing.xl, 12: spacing["2xl"], 16: spacing["3xl"], 24: spacing["4xl"] },
+  radius: { none: "0", sm: radius.small, md: radius.medium, lg: radius.large, pill: radius.pill, circle: radius.circle },
   shadows: { focus: "0 0 0 var(--space-1) var(--color-focus)", dialog: "0 1rem 3rem #00000040" },
   borders: { width: "1px", style: "solid" }, motion: { duration: "180ms", easing: "ease" }, components: {},
 };
@@ -85,16 +87,27 @@ function merge<T>(base: T, input: DeepPartial<T>): T {
 
 // Keep the original patch: a created theme must not reset omitted parent values.
 const supplied = new WeakMap<Theme, ThemeInput>();
+const automaticForegrounds = new WeakMap<Theme, Record<ResolvedMode, Set<"onPrimary" | "onAccent">>>();
+export function getAutomaticForegrounds(theme: Theme, mode: ResolvedMode) {
+  return automaticForegrounds.get(theme)?.[mode] ?? new Set<"onPrimary" | "onAccent">();
+}
+export function withResolvedForegrounds(theme: Theme, mode: ResolvedMode, colors: Partial<Theme["colors"]["light"]>): Theme {
+  const result = { ...theme, colors: { ...theme.colors, [mode]: { ...theme.colors[mode], ...colors } } };
+  automaticForegrounds.set(result, { light: new Set(getAutomaticForegrounds(theme, "light")), dark: new Set(getAutomaticForegrounds(theme, "dark")) });
+  return result;
+}
 export function createTheme(input: ThemeInput = {}): Theme {
   const theme = resolveTheme(defaultTheme, input);
   supplied.set(theme, input);
   return theme;
 }
 
-function foreground(color: string): string | undefined {
-  const match = /^#([\da-f]{6})$/i.exec(color);
-  if (!match) return undefined;
-  const rgb = [0, 2, 4].map((i) => parseInt(match[1].slice(i, i + 2), 16) / 255)
+export function colorForeground(color: string): string | undefined {
+  const normalized = /^#[\da-f]{3}$/i.test(color) ? `#${[...color.slice(1)].map((c) => c + c).join("")}` : color;
+  const match = /^#([\da-f]{6})$/i.exec(normalized);
+  const rgbMatch = /^rgba?\(\s*(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)/i.exec(color);
+  if (!match && !rgbMatch) return undefined;
+  const rgb = (match ? [0, 2, 4].map((i) => parseInt(match[1].slice(i, i + 2), 16) / 255) : rgbMatch!.slice(1, 4).map((v) => Number(v) / 255))
     .map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722 > 0.179 ? "#000000" : "#ffffff";
 }
@@ -102,14 +115,21 @@ function foreground(color: string): string | undefined {
 export function resolveTheme(parent: Theme, theme: ThemeInput): Theme {
   const input = supplied.get(theme as Theme) ?? theme;
   const result = merge(parent, input);
+  const automatic = { light: new Set(getAutomaticForegrounds(parent, "light")), dark: new Set(getAutomaticForegrounds(parent, "dark")) };
   for (const mode of ["light", "dark"] as const) {
     const patch = input.colors?.[mode];
+    if (patch?.onPrimary) automatic[mode].delete("onPrimary");
+    if (patch?.onAccent) automatic[mode].delete("onAccent");
     for (const role of ["primary", "accent"] as const) {
       if (!patch?.[role] || patch[role] === parent.colors[mode][role]) continue;
       const color = patch[role];
       const roles = result.colors[mode];
       const on = role === "primary" ? "onPrimary" : "onAccent";
-      if (!patch[on]) roles[on] = foreground(color) ?? `var(--color-text)`;
+      if (!patch[on]) {
+        roles[on] = colorForeground(color) ?? `var(--color-text)`;
+        if (!colorForeground(color)) automatic[mode].add(on);
+        else automatic[mode].delete(on);
+      }
       if (!patch[`${role}Hover`]) roles[`${role}Hover`] = `color-mix(in srgb, ${color}, ${mode === "light" ? "black" : "white"} 20%)`;
       if (!patch[`${role}Soft`]) roles[`${role}Soft`] = `color-mix(in srgb, ${color} 16%, ${roles.background})`;
       if (role === "primary") {
@@ -119,6 +139,7 @@ export function resolveTheme(parent: Theme, theme: ThemeInput): Theme {
       }
     }
   }
+  automaticForegrounds.set(result, automatic);
   return result;
 }
 

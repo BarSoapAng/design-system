@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import { css, type CSSObject } from "styled-components";
 import { useTheme } from "./ThemeProvider.js";
-import type { Color, ComponentConfig, ComponentName, ComponentParts, Parts, Radius } from "./tokens.js";
+import { colorForeground, type Color, type ComponentName, type ComponentParts, type Parts, type Radius } from "./tokens.js";
 
 export function useDefaults<K extends ComponentName, P>(name: K, props: P): P {
   const { theme } = useTheme();
@@ -15,7 +15,7 @@ export function useParts<K extends ComponentName>(name: K, props: Parts<Componen
   return (part: ComponentParts[K]) => ({
     className: props.classNames?.[part],
     style: props.styles?.[part],
-    $rules: (theme.components[name] as ComponentConfig["Button"])?.styles?.[part as "root"] as CSSProperties | undefined,
+    $rules: (theme.components[name]?.styles as Partial<Record<ComponentParts[K], CSSProperties>> | undefined)?.[part],
   });
 }
 
@@ -46,6 +46,12 @@ export function colorValue(color: Color = "primary") {
 export function radiusValue(radius: Radius = "md") {
   return ["none", "sm", "md", "lg", "pill", "circle"].includes(radius) ? `var(--radius-${radius})` : radius;
 }
-export function rootPart<P extends { className?: string; style?: CSSProperties }>(part: { className?: string; style?: CSSProperties }, props: P) {
+export function useColorForeground(color: Color = "primary") {
+  const { theme, resolvedMode } = useTheme();
+  if (color === "primary") return "var(--color-on-primary)";
+  if (color === "accent") return "var(--color-on-accent)";
+  return colorForeground(theme.colors[resolvedMode][color as keyof typeof theme.colors.light] ?? color) ?? "var(--color-text)";
+}
+export function rootPart<P extends { className?: string; style?: CSSProperties }>(part: { className?: string; style?: CSSProperties }, props: P): { className?: string; style: CSSProperties } {
   return { className: [part.className, props.className].filter(Boolean).join(" ") || undefined, style: { ...part.style, ...props.style } };
 }

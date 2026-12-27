@@ -4,6 +4,8 @@ Build a single React package from Angela's portfolio. Preserve its Farmhouse Pin
 
 The package name and npm scope are undecided. This plan uses a local package until the first public release is approved.
 
+Implementation status and verification limits are tracked in [docs/status.md](docs/status.md). Package code and examples are implemented locally; builds, browser previews, packed-consumer verification, release and app adoption remain pending.
+
 ## First milestone
 
 Reproduce a portfolio heading, paragraph and tag beside a For the Plot quiz question using the same typography and theme. Switch between cream and forest green. Select three answers, tab through the controls and narrow the preview to 320px. Check the two examples side by side before expanding the component list.
@@ -208,30 +210,30 @@ scripts/
 
 ### 1. Capture the reference
 
-- [ ] Inventory existing tokens, components, interactions and discrepancies between docs and implementation. Establish matching examples for headings, body, tag, theme toggle and a form.
+- [x] Inventory existing tokens, components, interactions and discrepancies between docs and implementation. Establish matching examples for headings, body, tag, theme toggle and a form.
 - [ ] Record light and dark references at mobile and desktop sizes when visual verification is authorized. Document which pieces are newly designed.
-- [ ] Set up tooling, package entry points and local repository guidance. Keep publishing disabled during development.
+- [x] Set up tooling, package entry points and local repository guidance. Keep publishing disabled during development.
 
 ### 2. Build the foundations
 
-- [ ] Extract typed token definitions, font roles and media helpers. Generate shared CSS variables and the Tailwind adapter from them.
-- [ ] Implement theme creation, merging, scoped providers, mode resolution and hooks before building components. Define shared prop conventions and typed component defaults.
-- [ ] Document custom theme creation with a complete second theme using different fonts, colors, spacing and radii. Add independent Storybook theme and mode selectors.
-- [ ] Configure Storybook with the same fonts, global defaults and theme attribute as the portfolio. Include foundation pages for swatches, type, spacing and corners.
+- [x] Extract typed token definitions, font roles and media helpers. Generate shared CSS variables and the Tailwind adapter from them.
+- [x] Implement theme creation, merging, scoped providers, mode resolution and hooks before building components. Define shared prop conventions and typed component defaults.
+- [x] Document custom theme creation with a complete second theme using different fonts, colors, spacing and radii. Add independent Storybook theme and mode selectors.
+- [x] Configure Storybook with the same fonts, global defaults and theme attribute as the portfolio. Include foundation pages for swatches, type, spacing and corners.
 - [ ] Verify both styling tools respond to the same theme switch. Check token parity and CSS alias resolution.
 
 ### 3. Prove the first screen
 
-- [ ] Port Heading1–3, Body, SmallText, Caption and TagLabel. Add Button and ChoiceGroup. Compose the first milestone with Tailwind wrappers.
+- [x] Port Heading1–3, Body, SmallText, Caption and TagLabel. Add Button and ChoiceGroup. Compose the first milestone with Tailwind wrappers.
 - [ ] Render identical example markup under both themes in both modes. Show nested scopes, global component defaults and instance overrides. Add Storybook controls, part documentation and size-by-variant grids for each applicable component as it ships.
-- [ ] Use a fieldset, legend and native checkboxes for multi-select. Show selected count and explain limits. Allow deselection at the limit. Keep keyboard focus visible and communicate state beyond color.
+- [x] Use a fieldset, legend and native checkboxes for multi-select. Show selected count and explain limits. Allow deselection at the limit. Keep keyboard focus visible and communicate state beyond color.
 - [ ] Compare with the portfolio, review long labels and check theme changes while answers are selected. Resolve visual drift before adding more components.
 
 ### 4. Finish the initial reusable set
 
-- [ ] Add IconButton, TextInput, TextArea, Slider, ProgressBar, ThemeToggle and Dialog in order of consumer need. Keep the existing TextInput name for the input element. Put label, hint and error relationships in a separate field wrapper.
+- [x] Add IconButton, TextInput, TextArea, Slider, ProgressBar, ThemeToggle and Dialog in order of consumer need. Keep the existing TextInput name for the input element. Put label, hint and error relationships in a separate field wrapper.
 - [ ] Include applicable default, hover, focus-visible, pressed, selected, loading, disabled, invalid and long-content stories. Test keyboard interaction, label associations, dialog focus return and reduced motion.
-- [ ] Defer decorative stationery, complex layout abstractions and product-specific components until a second use case appears.
+- [x] Defer decorative stationery, complex layout abstractions and product-specific components until a second use case appears.
 
 ### 5. Validate the package locally
 
@@ -240,7 +242,7 @@ scripts/
 - [ ] Switch themes and modes independently, including simulated system changes. Verify focus, input values and selections survive. Check contrast, keyboard states and reduced motion in both themes with and without Tailwind.
 - [ ] Inspect a packed tarball for export paths, declarations, CSS, assets, licenses, client directives and accidental local paths. Test the tarball in an isolated consumer before publishing.
 - [ ] Verify the Tailwind quiz page and a styled-components-only portfolio example. Confirm one runtime instance, working font URLs and no styling changes to unrelated host content.
-- [ ] Document installation, theme initialization, SSR registry setup, optional Tailwind setup, imports, accessibility and troubleshooting. Record all unverified checks.
+- [x] Document installation, theme initialization, SSR registry setup, optional Tailwind setup, imports, accessibility and troubleshooting. Record all unverified checks.
 
 ### 6. Release and adopt
 

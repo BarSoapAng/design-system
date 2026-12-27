@@ -10,7 +10,7 @@ export type TypographyPart = "root";
 export type TypographyProps = HTMLAttributes<HTMLElement> & Parts<TypographyPart> & {
   as?: ElementType; size?: string; weight?: number; align?: CSSProperties["textAlign"];
 };
-const TextRoot = styled.span<RuleProps & { $heading: boolean; $size: string; $weight?: number; $align?: CSSProperties["textAlign"] }>`
+const TextRoot = styled.span<RuleProps & { $heading: boolean; $paragraph: boolean; $size: string; $responsiveSize?: string; $weight?: number; $align?: CSSProperties["textAlign"] }>`
   font-family: ${({ $heading }) => $heading ? "var(--font-display)" : "var(--font-body)"};
   font-size: ${({ $size }) => $size};
   font-weight: ${({ $heading, $weight }) => $weight ?? ($heading ? "var(--font-weight-bold)" : "var(--font-weight-regular)")};
@@ -18,12 +18,9 @@ const TextRoot = styled.span<RuleProps & { $heading: boolean; $size: string; $we
   letter-spacing: var(--letter-spacing-normal);
   text-align: ${({ $align }) => $align};
   ${({ $heading }) => $heading && "color: var(--color-primary-hover); text-wrap: balance;"}
-  &:is(p) { margin-block: 0 var(--space-4); }
-  &:is(h1, h2, h3) { margin-block: 0 var(--space-3); }
+  margin-block: 0 ${({ $heading, $paragraph }) => $heading ? "var(--space-3)" : $paragraph ? "var(--space-4)" : "0"};
   @media ${mediaQuery.smallTablet} {
-    &:is(h1) { font-size: var(--font-size-2xl); }
-    &:is(h2) { font-size: var(--font-size-xl); }
-    &:is(h3) { font-size: var(--font-size-lg); }
+    font-size: ${({ $responsiveSize }) => $responsiveSize};
   }
   ${themeRules}
 `;
@@ -32,7 +29,8 @@ function primitive(element: string, size: string, heading = false) {
     const { as, size: customSize, weight, align, classNames, styles, ...props } = useDefaults("Typography", instance);
     const part = useParts("Typography", { classNames, styles })("root");
     return createElement(TextRoot, { ...props, ...part, ...rootPart(part, props), as: as ?? element, ref,
-      $heading: heading, $size: customSize ? (customSize in { xs: 1, sm: 1, base: 1, lg: 1, xl: 1, "2xl": 1, "3xl": 1 } ? `var(--font-size-${customSize})` : customSize) : `var(--font-size-${size})`, $weight: weight, $align: align });
+      $heading: heading, $paragraph: element === "p", $responsiveSize: heading && !customSize ? `var(--font-size-${size === "3xl" ? "2xl" : size === "2xl" ? "xl" : "lg"})` : undefined,
+      $size: customSize ? (customSize in { xs: 1, sm: 1, base: 1, lg: 1, xl: 1, "2xl": 1, "3xl": 1 } ? `var(--font-size-${customSize})` : customSize) : `var(--font-size-${size})`, $weight: weight, $align: align });
   });
 }
 export const Heading1 = primitive("h1", "3xl", true);

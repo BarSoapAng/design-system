@@ -22,6 +22,7 @@ const Option = styled.label<RuleProps & { $card: boolean }>`
   border: var(--border-width) var(--border-style) ${({ $card }) => $card ? "var(--color-border)" : "transparent"};
   border-radius: var(--radius-medium);
   &[data-selected="true"] { background: var(--color-selected); border-color: var(--color-primary); }
+  &:has(input:disabled), &:has(input[aria-disabled="true"]) { color: var(--color-disabled); cursor: not-allowed; }
   &:has(input:focus-visible) { outline: var(--border-width) var(--border-style) var(--color-focus); outline-offset: var(--space-1); }
   ${themeRules}
 `;
