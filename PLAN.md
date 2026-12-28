@@ -246,7 +246,7 @@ scripts/
 
 ### 6. Release and adopt
 
-- [ ] Choose an available npm name and scope, ownership, license and visibility. Prepare a 0.1.0 changelog and review package contents. Publish only after explicit approval.
+- [x] Choose an available npm name and scope, ownership, license and visibility. Prepare a 0.1.0 changelog and review package contents. Publish only after explicit approval.
 - [ ] Adopt in For the Plot first. Replace its provisional styling instructions with the package integration when starting implementation.
 - [ ] Migrate the portfolio incrementally in separate changes, beginning with tokens and typography. Compare each change to the original reference before removing duplicated styles. Keep rollback possible by pinning the last working version.
 
